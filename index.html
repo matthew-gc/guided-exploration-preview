@@ -32,21 +32,19 @@
     html,body{margin:0;}
     html{min-height:100%;}
     body{
-      /* warm ambient light — soft, NON-repeating unevenness (this replaces the old tiling mottle) */
-      background:
-        radial-gradient(1200px 700px at 50% 4%, #fdfaf3 0%, rgba(253,250,243,0) 62%),
-        radial-gradient(900px 900px at 88% 116%, #efe9db 0%, rgba(239,233,219,0) 60%),
-        radial-gradient(700px 700px at 6% 40%, #f1ece0 0%, rgba(241,236,224,0) 55%),
-        var(--bg);
-      background-attachment:fixed;
+      background:var(--bg);
       color:var(--ink); font-family:var(--sans);
       -webkit-font-smoothing:antialiased; display:flex; flex-direction:column;
       min-height:100vh; min-height:100dvh; overflow-x:hidden;
     }
-    /* fine paper tooth only — high-frequency grain, so tiling isn't perceptible */
-    body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.13; mix-blend-mode:multiply;
-      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-      background-size:220px 220px;}
+    /* soft cloudy mottle — ONE instance stretched to cover the whole screen (cover, no repeat = no tiling) */
+    body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.8; mix-blend-mode:multiply;
+      background-repeat:no-repeat; background-position:center; background-size:cover;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.01' numOctaves='3' seed='6' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='0.22' intercept='0.72'/%3E%3CfeFuncG type='linear' slope='0.22' intercept='0.72'/%3E%3CfeFuncB type='linear' slope='0.22' intercept='0.72'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");}
+    /* fine paper tooth on top — high-frequency, tiles imperceptibly */
+    body::after{content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.2; mix-blend-mode:multiply;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+      background-size:200px 200px;}
     /* gentle entrance */
     @media (prefers-reduced-motion: no-preference){
       @keyframes riseIn{from{opacity:0; transform:translateY(12px);} to{opacity:1; transform:none;}}
@@ -56,12 +54,12 @@
       .cta-pair{animation:riseIn .6s ease .3s both;}
     }
 
-    header{display:flex; align-items:center; justify-content:space-between; padding:26px 40px; flex:0 0 auto;}
+    header{position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between; padding:26px 40px; flex:0 0 auto;}
     .brand{font-family:var(--serif); font-weight:500; font-size:1.6rem; color:var(--ink); letter-spacing:.2px; text-decoration:none;}
     .signin{background:transparent; color:var(--green-soft); border:0; font-weight:500; font-size:.95rem; padding:6px 4px; cursor:pointer; text-decoration:none;}
     .signin:hover{color:var(--green); text-decoration:underline; text-decoration-color:var(--warm); text-underline-offset:4px;}
 
-    main{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:8px 20px 28px;}
+    main{position:relative; z-index:2; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:8px 20px 28px;}
     .wrapper{flex:1 1 auto; min-height:0; width:100%; max-width:640px; margin:0 auto; display:flex; flex-direction:column;}
 
     .intro{position:relative; z-index:1; text-align:center; flex:0 0 auto; padding-top:6px; max-height:260px; overflow:hidden;
