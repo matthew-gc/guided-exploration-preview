@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Guided Exploration — Guides Collective (preview)</title>
+  <meta name="description" content="Ask anything about the psychedelic path. Educational only — not medical advice." />
+
+  <!-- Standalone preview build: no analytics, no auth, self-contained. Fraunces stands in
+       for the Recoleta brand serif (falls back to Georgia offline). -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#f6f4ef; --ink:#1c1b18; --muted:#8a8578; --line:#e7e3d8;
+      --green:#14342a; --green-soft:#3f5e4e; --card:#ffffff;
+      --serif:"Fraunces", Georgia, "Times New Roman", serif;
+      --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    }
+    *{box-sizing:border-box;}
+    html,body{margin:0;}
+    html{min-height:100%;}
+    body{
+      background:var(--bg); color:var(--ink); font-family:var(--sans);
+      -webkit-font-smoothing:antialiased; display:flex; flex-direction:column;
+      min-height:100vh; min-height:100dvh; overflow-x:hidden;
+    }
+
+    header{display:flex; align-items:center; justify-content:space-between; padding:26px 40px; flex:0 0 auto;}
+    .brand{font-family:var(--serif); font-weight:500; font-size:1.6rem; color:var(--ink); letter-spacing:.2px; text-decoration:none;}
+    .signin{background:var(--green); color:#fff; border:0; font-weight:600; font-size:.95rem; padding:11px 26px; border-radius:999px; cursor:pointer; text-decoration:none;}
+    .signin:hover{background:#0e281f;}
+
+    main{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:8px 20px 28px;}
+    .wrapper{flex:1 1 auto; min-height:0; width:100%; max-width:640px; margin:0 auto; display:flex; flex-direction:column;}
+
+    .intro{position:relative; z-index:1; text-align:center; flex:0 0 auto; padding-top:6px; max-height:260px; overflow:hidden;
+      transition:opacity .5s ease, max-height .55s ease, padding .55s ease, margin .55s ease;}
+    .intro h1{font-family:var(--serif); font-weight:500; color:var(--green); font-size:2.9rem; margin:0 0 14px;}
+    .intro p.lede{color:var(--muted); font-size:1.08rem; line-height:1.55; margin:0 auto; max-width:520px;}
+    .wrapper.answering .intro{opacity:0; max-height:0; padding-top:0; margin:0;}
+
+    .stage{position:relative; z-index:0; flex:1 1 auto; min-height:240px; width:100%; overflow:hidden;}
+    .wrapper.answering .stage{
+      -webkit-mask-image:linear-gradient(to bottom, #000 0, #000 90%, transparent 100%);
+      mask-image:linear-gradient(to bottom, #000 0, #000 90%, transparent 100%);}
+    .shaderHolder{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(1); transform-origin:top center;
+      width:min(240px,52vw); height:min(240px,52vw);
+      transition:top .7s cubic-bezier(.4,0,.2,1), transform .7s cubic-bezier(.4,0,.2,1), opacity .7s ease;}
+    .wrapper.answering .shaderHolder{top:0; transform:translate(-50%,0) scale(0.42);}
+    .shaderHolder.faded{opacity:0;}
+    #bg-shader{width:100%; height:100%; display:block; pointer-events:none;}
+    .answer{position:relative; width:100%; max-width:580px; max-height:100%; margin:0 auto; overflow-y:auto; opacity:0;
+      text-align:center; font-family:var(--serif); font-weight:400; color:var(--green); font-size:1.25rem; line-height:1.55;
+      padding:0 6px; transition:opacity .5s ease .3s;}
+    .wrapper.answering .answer{opacity:1; padding-top:min(110px,30vw);}
+    .answer .w{opacity:0; transition:opacity .8s ease;}
+    .answer .w.show{opacity:1;}
+
+    .prompts{position:relative; z-index:1; flex:0 0 auto; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom:16px; max-width:600px; align-self:center;}
+    .chip{background:var(--card); border:1px solid var(--line); color:var(--ink); font-weight:600; font-size:.9rem;
+      padding:10px 18px; border-radius:999px; cursor:pointer; box-shadow:0 2px 10px rgba(20,52,42,.05); transition:transform .08s ease, box-shadow .12s ease;}
+    .chip:hover{box-shadow:0 4px 14px rgba(0,0,0,.08); transform:translateY(-1px);}
+
+    .composer{position:relative; z-index:1; flex:0 0 auto; width:100%; max-width:640px; margin:0 auto; background:var(--card); border:1px solid var(--line); border-radius:999px;
+      display:flex; align-items:center; gap:12px; padding:14px 16px 14px 24px; box-shadow:0 12px 40px rgba(20,52,42,.10);}
+    .icon-btn{background:transparent; border:0; color:var(--muted); cursor:pointer; display:flex; align-items:center; padding:6px; border-radius:50%;}
+    .icon-btn:hover{color:var(--ink);}
+    .composer input{flex:1; border:0; outline:0; font-size:1.05rem; background:transparent; color:var(--ink); padding:12px 4px;}
+    .composer input::placeholder{color:#b3ae9f;}
+    .mic{width:40px; height:40px; border-radius:50%; background:#f0eee7; justify-content:center;}
+    .send{width:46px; height:46px; border-radius:50%; background:var(--green); color:#fff; border:0; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:background .12s ease;}
+    .send:hover{background:#0e281f;}
+
+    .cta-pair{position:relative; z-index:1; flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; margin-top:16px;}
+    .cta-lead{color:var(--muted); font-size:.9rem;}
+    .cta-below{display:inline-block; background:var(--green); color:#fff; text-decoration:none; font-weight:600; font-size:.92rem; padding:11px 24px; border-radius:999px; transition:background .12s ease, transform .08s ease;}
+    .cta-below:hover{background:#0e281f; transform:translateY(-1px);}
+    .composer-note{position:relative; z-index:1; flex:0 0 auto; color:var(--muted); font-size:.72rem; margin:14px auto 0; text-align:center; max-width:560px; line-height:1.5;}
+
+    @media (max-width:640px){
+      header{padding:16px 18px;}
+      main{padding:6px 16px 22px;}
+      .intro h1{font-size:2rem; margin-bottom:10px;}
+      .intro p.lede{font-size:1rem;}
+      .stage{min-height:170px;}
+      .shaderHolder{width:min(200px,54vw); height:min(200px,54vw);}
+      .prompts{gap:8px; margin-bottom:12px;}
+      .chip{font-size:.85rem; padding:9px 14px;}
+      .composer{padding:12px 12px 12px 18px;}
+      .composer input{font-size:1rem;}
+      .answer{font-size:1.15rem;}
+      .wrapper.answering .answer{padding-top:min(96px,34vw);}
+      .cta-pair{flex-direction:column; gap:10px; margin-top:12px;}
+      .composer-note{margin-top:10px;}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="https://www.guidescollective.com">Guides Collective</a>
+    <a class="signin" href="https://seekers.guidescollective.com/onboarding/seeker_over_18">Sign In</a>
+  </header>
+
+  <main>
+    <section class="wrapper" id="wrapper">
+      <div class="intro">
+        <h1>Guided Exploration</h1>
+        <p class="lede">Ask anything about the psychedelic path. Our educational guide is here to provide clarity and safety information.</p>
+      </div>
+
+      <div class="stage">
+        <div class="shaderHolder"><canvas id="bg-shader" aria-hidden="true"></canvas></div>
+        <div class="answer" id="answer" aria-live="polite"></div>
+      </div>
+
+      <div class="prompts" id="chips">
+        <button class="chip">What does the research show?</button>
+        <button class="chip">What is a psychedelic guide?</button>
+        <button class="chip">Is it safe?</button>
+        <button class="chip">What is preparation and integration?</button>
+      </div>
+
+      <form class="composer" id="composer">
+        <button type="button" class="icon-btn" aria-label="Add" tabindex="-1">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+        </button>
+        <input id="input" type="text" placeholder="Ask a question" autocomplete="off" maxlength="1000" />
+        <button type="button" class="icon-btn mic" aria-label="Voice input" tabindex="-1">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg>
+        </button>
+        <button type="submit" class="send" aria-label="Send">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        </button>
+      </form>
+
+      <div class="cta-pair">
+        <span class="cta-lead">Prefer to explore this with a real guide?</span>
+        <a class="cta-below" href="https://seekers.guidescollective.com/onboarding/seeker_over_18">Start the free 3-minute intake</a>
+      </div>
+
+      <p class="composer-note">Educational information only — not medical or legal advice. Guides Collective is not a medical provider and does not provide access to any substances. For adults 21+.</p>
+    </section>
+  </main>
+
+  <!-- ===== Contained shader ("Forest & Hearth" ring) ===== -->
+  <script>
+  (function() {
+    var canvas = document.getElementById('bg-shader');
+    if (!canvas) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function syncSize(){ var w=canvas.clientWidth||240, h=canvas.clientHeight||240; if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;} }
+    if (typeof ResizeObserver !== 'undefined') { new ResizeObserver(syncSize).observe(canvas); }
+    syncSize();
+    var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    if (!gl) { canvas.style.display='none'; return; }
+    var vs = 'attribute vec2 a_position; varying vec2 v_texCoord; void main(){ v_texCoord=a_position*0.5+0.5; gl_Position=vec4(a_position,0.0,1.0); }';
+    var fs = 'precision highp float; uniform float u_time; uniform vec2 u_resolution; uniform vec2 u_mouse; varying vec2 v_texCoord;\n' +
+      'vec3 permute(vec3 x){return mod(((x*34.0)+1.0)*x,289.0);}\n' +
+      'float snoise(vec2 v){const vec4 C=vec4(0.211324865405187,0.366025403784439,-0.577350269189626,0.024390243902439);vec2 i=floor(v+dot(v,C.yy));vec2 x0=v-i+dot(i,C.xx);vec2 i1;i1=(x0.x>x0.y)?vec2(1.0,0.0):vec2(0.0,1.0);vec4 x12=x0.xyxy+C.xxzz;x12.xy-=i1;i=mod(i,289.0);vec3 p=permute(permute(i.y+vec3(0.0,i1.y,1.0))+i.x+vec3(0.0,i1.x,1.0));vec3 m=max(0.5-vec3(dot(x0,x0),dot(x12.xy,x12.xy),dot(x12.zw,x12.zw)),0.0);m=m*m;m=m*m;vec3 x=2.0*fract(p*C.www)-1.0;vec3 h=abs(x)-0.5;vec3 ox=floor(x+0.5);vec3 a0=x-ox;m*=1.79284291400159-0.85373472095314*(a0*a0+h*h);vec3 g;g.x=a0.x*x0.x+h.x*x0.y;g.yz=a0.yz*x12.xz+h.yz*x12.yw;return 130.0*dot(m,g);}\n' +
+      'void main(){\n' +
+      '  vec2 uv=(gl_FragCoord.xy*2.0-u_resolution.xy)/min(u_resolution.x,u_resolution.y);\n' +
+      '  vec2 mouse=(u_mouse.xy/u_resolution.xy)*2.0-1.0; mouse.y*=u_resolution.y/u_resolution.x;\n' +
+      '  float d=length(uv); float angle=atan(uv.y,uv.x);\n' +
+      '  vec3 bgColor=vec3(0.965,0.957,0.937); vec3 inkColor=vec3(0.118,0.247,0.192);\n' +
+      '  float mouseDist=length(uv-mouse*0.4); float interaction=smoothstep(0.8,0.0,mouseDist);\n' +
+      '  float numCaps=12.0; float segment=6.28318/numCaps; float angleID=floor(angle/segment+0.5);\n' +
+      '  float radius=0.55+0.05*sin(u_time*0.4+angleID);\n' +
+      '  float noise=snoise(vec2(angle*2.0,u_time*0.15))*0.03;\n' +
+      '  vec2 p=vec2(cos(angleID*segment),sin(angleID*segment))*(radius+noise);\n' +
+      '  float distToCap=length(uv-p);\n' +
+      '  float capMask=smoothstep(0.08+0.02*interaction,0.07+0.02*interaction,distToCap);\n' +
+      '  float finalAlpha=capMask;\n' +
+      '  float glow=smoothstep(0.8,0.0,d)*0.1*interaction;\n' +
+      '  vec3 color=mix(bgColor,inkColor,finalAlpha); color=mix(color,inkColor,glow);\n' +
+      '  gl_FragColor=vec4(color,1.0);\n' +
+      '}';
+    function cs(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;}
+    var prog=gl.createProgram(); gl.attachShader(prog,cs(gl.VERTEX_SHADER,vs)); gl.attachShader(prog,cs(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(prog); gl.useProgram(prog);
+    var buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    var pos=gl.getAttribLocation(prog,'a_position'); gl.enableVertexAttribArray(pos); gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+    var uTime=gl.getUniformLocation(prog,'u_time'),uRes=gl.getUniformLocation(prog,'u_resolution'),uMouse=gl.getUniformLocation(prog,'u_mouse');
+    var mouse={x:canvas.width/2,y:canvas.height/2};
+    if(!reduce){ window.addEventListener('mousemove',function(e){var r=canvas.getBoundingClientRect(); if(r.width&&r.height){mouse.x=((e.clientX-r.left)/r.width)*canvas.width; mouse.y=(1.0-(e.clientY-r.top)/r.height)*canvas.height;}}); }
+    function draw(t){ if(typeof ResizeObserver==='undefined')syncSize(); gl.viewport(0,0,canvas.width,canvas.height); if(uTime)gl.uniform1f(uTime,t*0.001); if(uRes)gl.uniform2f(uRes,canvas.width,canvas.height); if(uMouse)gl.uniform2f(uMouse,mouse.x,mouse.y); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); if(!reduce)requestAnimationFrame(draw); }
+    draw(0);
+  })();
+  </script>
+
+  <script>
+    // ---- Demo knowledge (approved KB answers, client-side) ----
+    var KB = [
+      { k:["legal","law","illegal","schedule","legal in","allowed"], a:"Mostly, no. Federally, psilocybin, MDMA, LSD, and DMT remain Schedule I — illegal outside approved research. The main exceptions are ketamine, which is legal with a licensed provider, state-regulated psilocybin programs like Oregon and Colorado, and authorized clinical trials. Laws vary by state and change over time, so always check your local law." },
+      { k:["research","study","studies","evidence","depression","ptsd","anxiety","benefit"], a:"There is active, serious research into whether certain psychedelics, used in controlled clinical settings, may help with conditions like treatment-resistant depression and PTSD — the FDA has granted Breakthrough Therapy designations to some of it. But the research is ongoing, and none of it means a psychedelic is an approved treatment you can go get. For anything health-related, a clinician is the right person to talk to." },
+      { k:["guide","facilitator","therapist","sitter","who"], a:"A guide is an experienced person who supports someone through preparation, the experience itself, and integration afterward, with an emphasis on safety, intention, and reflection. Guides aren't necessarily licensed therapists or medical providers, and the role differs from a sitter or a state-licensed facilitator." },
+      { k:["safe","safety","danger","risk","risky"], a:"Safe isn't quite the right frame — every option carries risks. They depend on the substance, a person's physical and mental health, medications, dose, and setting, and some people should avoid them entirely. That's exactly why preparation, screening, and trained support matter, rather than going it alone." },
+      { k:["what are","what is a psychedelic","psychedelics are","meaning"], a:"Psychedelics is a general term for substances that temporarily change perception, mood, and thought. The ones most discussed in therapeutic research include psilocybin, MDMA, LSD, and DMT, plus ketamine, which works differently but is often grouped with them. Legal status varies a lot by substance and location." },
+      { k:["process","how does","how it works","work","steps","next"], a:"It's a simple path: a free intake questionnaire, then you're matched with a guide, then a consultation to see if it's a fit, and, if you choose to continue, guided sessions and integration. You can start with the 3-minute intake, and there's no obligation." },
+      { k:["cost","price","pay","how much","expensive"], a:"The intake and getting matched are free, and the consultation lets you learn more before committing. For current package pricing, the best step is to start the intake and talk it through in your consultation." },
+      { k:["addictive","addiction","dependence","habit"], a:"Classic psychedelics like psilocybin and LSD are generally not considered to cause physical dependence the way some other drugs do, though that's not the same as risk-free, and substances in the broader group differ. A clinician can speak to your specific situation." },
+      { k:["medication","antidepressant","ssri","interaction","interact"], a:"Yes — interactions with medications, including some antidepressants, are a real and important safety consideration, and some combinations can be dangerous. This is one of the clearest reasons not to go it alone. Please review specifics with a clinician or pharmacist who knows your full history." },
+      { k:["party","recreational","fun","just drugs"], a:"That's a common assumption, but it overlooks the serious clinical research underway and the long history of use in structured, supported settings. The mainstream conversation has shifted toward studying these carefully, which is different from endorsing casual use." },
+      { k:["preparation","integration","prepare","prep","before and after","integrate"], a:"Preparation is the work beforehand — setting intentions, understanding what to expect, and getting screened for safety. Integration is the reflection and follow-up afterward — making sense of the experience and applying any insights to daily life. Both are widely considered as important as the experience itself." }
+    ];
+    var CRISIS = ["suicide","suicidal","kill myself","end my life","hurt myself","self harm","want to die"];
+    var FALLBACK = "That's a good question, and it may be outside what I can cover here. You can start the free 3-minute intake and ask everything in a no-obligation consultation with a real person.";
+    function answerFor(q){
+      var t=q.toLowerCase();
+      for(var i=0;i<CRISIS.length;i++){ if(t.indexOf(CRISIS[i])>-1){
+        return "It sounds like you're going through something really hard right now, and I want to make sure you're supported by a person, not a bot. If you're in the US, you can call or text 988, the Suicide and Crisis Lifeline, any time. If you're in immediate danger, call 911.";
+      }}
+      var best=null,bestScore=0;
+      KB.forEach(function(r){var s=0;r.k.forEach(function(kw){if(t.indexOf(kw)>-1)s++;});if(s>bestScore){bestScore=s;best=r;}});
+      return best ? best.a : FALLBACK;
+    }
+
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var wrapper=document.getElementById('wrapper');
+    var answerEl=document.getElementById('answer');
+    var shaderHolder=document.querySelector('.shaderHolder');
+    var form=document.getElementById('composer'), input=document.getElementById('input');
+    var revealTimers=[]; var firstAnswer=true;
+
+    function revealWords(text){
+      revealTimers.forEach(clearTimeout); revealTimers=[];
+      answerEl.innerHTML='';
+      var words=text.split(' ');
+      words.forEach(function(w,i){
+        var span=document.createElement('span');
+        span.className='w'; span.textContent = w + (i < words.length-1 ? ' ' : '');
+        answerEl.appendChild(span);
+        if(reduce){ span.classList.add('show'); }
+        else { revealTimers.push(setTimeout(function(){ span.classList.add('show'); }, 130*i)); }
+      });
+    }
+    function ask(q){
+      if(!q.trim()) return;
+      wrapper.classList.add('answering');
+      shaderHolder.classList.add('faded');
+      answerEl.innerHTML='';
+      var delay = reduce ? 0 : (firstAnswer ? 760 : 520);
+      setTimeout(function(){
+        shaderHolder.classList.remove('faded');
+        revealWords(answerFor(q));
+        firstAnswer=false;
+      }, delay);
+    }
+    form.addEventListener('submit', function(e){ e.preventDefault(); var v=input.value; input.value=''; ask(v); });
+    document.getElementById('chips').addEventListener('click', function(e){ if(e.target.classList.contains('chip')) ask(e.target.textContent); });
+  </script>
+</body>
+</html>
