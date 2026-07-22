@@ -32,17 +32,21 @@
     html,body{margin:0;}
     html{min-height:100%;}
     body{
-      background:var(--bg);
+      /* soft cloudy mottle via layered radial gradients — spans the whole screen, cannot tile */
+      background:
+        radial-gradient(58% 55% at 18% 22%, rgba(116,106,86,.07) 0%, rgba(116,106,86,0) 60%),
+        radial-gradient(55% 50% at 82% 26%, rgba(116,106,86,.06) 0%, rgba(116,106,86,0) 60%),
+        radial-gradient(66% 62% at 64% 82%, rgba(116,106,86,.07) 0%, rgba(116,106,86,0) 62%),
+        radial-gradient(55% 55% at 28% 74%, rgba(116,106,86,.05) 0%, rgba(116,106,86,0) 60%),
+        radial-gradient(1200px 720px at 50% 2%, #fdfaf3 0%, rgba(253,250,243,0) 60%),
+        var(--bg);
+      background-attachment:fixed;
       color:var(--ink); font-family:var(--sans);
       -webkit-font-smoothing:antialiased; display:flex; flex-direction:column;
       min-height:100vh; min-height:100dvh; overflow-x:hidden;
     }
-    /* soft cloudy mottle — ONE instance stretched to cover the whole screen (cover, no repeat = no tiling) */
-    body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.8; mix-blend-mode:multiply;
-      background-repeat:no-repeat; background-position:center; background-size:cover;
-      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.01' numOctaves='3' seed='6' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='0.22' intercept='0.72'/%3E%3CfeFuncG type='linear' slope='0.22' intercept='0.72'/%3E%3CfeFuncB type='linear' slope='0.22' intercept='0.72'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");}
-    /* fine paper tooth on top — high-frequency, tiles imperceptibly */
-    body::after{content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.2; mix-blend-mode:multiply;
+    /* fine paper tooth — high-frequency grain, tiny features so tiling is imperceptible */
+    body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.18; mix-blend-mode:multiply;
       background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
       background-size:200px 200px;}
     /* gentle entrance */
